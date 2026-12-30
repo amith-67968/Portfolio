@@ -1,6 +1,6 @@
-# Amith Bhat — Portfolio
+# Amith Bhat Portfolio
 
-Personal portfolio of **Amith Krishnamurthy Bhat** — Python Developer | AI & ML Enthusiast, Information Science & Engineering student at AMC Engineering College, Bengaluru.
+Personal portfolio of **Amith Krishnamurthy Bhat**, Python Developer and AI & ML Enthusiast, and Information Science & Engineering student at AMC Engineering College, Bengaluru.
 
 Dark, bold-red, 3D interactive single-page portfolio featuring:
 
