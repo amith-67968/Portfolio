@@ -99,7 +99,7 @@
   .btn:hover{transform:translateY(-2px);border-color:rgba(246,242,236,.45)}
   .btn.solid{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 12px 34px rgba(255,46,46,.35)}
   .btn.solid:hover{background:#ff4545}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);
     border-bottom:1px solid var(--line);margin-top:52px;background:rgba(10,10,12,.45)}
   .stat{padding:22px 18px;border-right:1px solid var(--line)}
   .stat:last-child{border-right:none}
@@ -332,12 +332,6 @@
     text-transform:uppercase;color:var(--red)}
   .edu h3{margin:6px 0 0;font-size:clamp(20px,3vw,27px);font-weight:700;line-height:1.25}
   .edu p{margin:7px 0 0;color:var(--muted);line-height:1.6}
-  .edu .cgpa{margin-left:auto;text-align:right}
-  .edu .cgpa .num{font-family:"Anton",sans-serif;font-size:52px;line-height:1;color:#fff}
-  .edu .cgpa .num span{color:var(--red)}
-  .edu .cgpa .lab{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.16em;
-    text-transform:uppercase;color:var(--muted);margin-top:6px}
-  @media(max-width:640px){.edu .cgpa{margin-left:0;text-align:left}}
 
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
@@ -589,23 +583,11 @@
     transform:scaleX(0);transform-origin:0 50%;transition:transform 1.1s cubic-bezier(.2,.8,.2,1) .3s}
   .cta .kicker.in::after{transform:scaleX(1)}
 
-  /* custom cursor (fine pointers only) */
+  /* red arrow cursor for fine pointers */
   #cursor{display:none}
   @media(hover:hover) and (pointer:fine){
-    html.anim body,html.anim a,html.anim button{cursor:none}
-    html.anim #cursor{display:flex;position:fixed;top:0;left:0;z-index:300;pointer-events:none;
-      width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
-      border:1.5px solid rgba(255,46,46,.9);align-items:center;justify-content:center;
-      transform:translate(var(--cx,-100px),var(--cy,-100px)) scale(var(--cs,1));
-      transition:width .3s,height .3s,margin .3s,background .3s,border-color .3s}
-    #cursor::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red);
-      transition:opacity .2s}
-    #cursor span{position:absolute;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:600;
-      letter-spacing:.14em;color:#fff;opacity:0;transition:opacity .22s;white-space:nowrap}
-    #cursor.grow{background:rgba(255,46,46,.14)}
-    #cursor.label{width:78px;height:78px;margin:-39px 0 0 -39px;background:var(--red);border-color:var(--red)}
-    #cursor.label::before{opacity:0}
-    #cursor.label span{opacity:1}
+    html.anim body{cursor:url("assets/red-cursor.svg") 3 2,auto}
+    html.anim a,html.anim button{cursor:url("assets/red-cursor.svg") 3 2,pointer}
   }
 
   /* reduced motion: static but complete */
@@ -714,7 +696,6 @@
       <div class="stats" role="list" aria-label="Highlights">
         <div class="stat" role="listitem"><div class="num"><span data-count="29">29</span></div><div class="lab">Public repos<br />on GitHub</div></div>
         <div class="stat" role="listitem"><div class="num"><span data-count="4">4</span></div><div class="lab">Internships<br />completed · 2026</div></div>
-        <div class="stat" role="listitem"><div class="num"><span data-count="8.33" data-decimals="2">8.33</span></div><div class="lab">CGPA / 10<br />B.E. ISE · AMC</div></div>
         <div class="stat" role="listitem"><div class="num"><span data-count="1">1</span><span>K+</span></div><div class="lab">LinkedIn<br />followers</div></div>
       </div>
     </div>
@@ -731,7 +712,7 @@
         <div class="reveal">
           <p class="big-statement">I start from the <em>backend</em>: APIs, data and auth. <span class="dim">Then I build the interface the product deserves.</span></p>
           <p class="about-copy">I'm proficient in Python and SQL, with hands-on experience building AI-powered, database-driven applications on Supabase and familiar with HTML, CSS, C, C++ and Java. Most of my work pairs a Python/FastAPI or Node/Express backend with a React or Next.js frontend, backed by PostgreSQL.</p>
-          <p class="about-copy">Right now I'm in my 5th semester (CGPA 8.33/10), building JusticeAI as my mini project, and looking for the next internship where I can bring this build-first energy to a real team.</p>
+          <p class="about-copy">Right now I'm in my 5th semester, building JusticeAI as my mini project, and looking for the next internship where I can bring this build-first energy to a real team.</p>
         </div>
         <aside class="id-card tilt reveal" aria-label="Profile summary">
           <div class="id-photo">
@@ -820,7 +801,6 @@
           <h3>B.E. Information Science &amp; Engineering<br />AMC Engineering College, Bengaluru</h3>
           <p>Coursework: Data Structures · Database Management Systems · Object-Oriented Programming · Operating Systems</p>
         </div>
-        <div class="cgpa"><div class="num">8<span>.33</span></div><div class="lab">CGPA / 10</div></div>
       </div>
     </div>
   </section>
@@ -1467,20 +1447,6 @@
     });
   }
 
-  /* ---------- custom cursor with card label ---------- */
-  var cursor = document.getElementById("cursor");
-  var curX = -100, curY = -100, curTX = -100, curTY = -100;
-  if(fine && !reduced && cursor){
-    window.addEventListener("pointermove", function(e){ curTX = e.clientX; curTY = e.clientY; }, {passive:true});
-    document.addEventListener("pointerover", function(e){
-      var card = e.target.closest ? e.target.closest(".card") : null;
-      var link = e.target.closest ? e.target.closest("a, button, .chip") : null;
-      cursor.classList.toggle("label", !!card && !link);
-      cursor.classList.toggle("grow", !!link && !card);
-      cursor.style.setProperty("--cs", link && !card ? "1.55" : "1");
-    }, {passive:true});
-  }
-
   /* ---------- portrait badge parallax ---------- */
   var portrait = document.querySelector(".portrait");
   var badgeTX = 0, badgeTY = 0, badgeX = 0, badgeY = 0;
@@ -1601,12 +1567,7 @@
       }
     });
 
-    /* cursor + badge easing */
-    if(cursor && fine){
-      curX += (curTX - curX) * 0.2; curY += (curTY - curY) * 0.2;
-      cursor.style.setProperty("--cx", curX.toFixed(1) + "px");
-      cursor.style.setProperty("--cy", curY.toFixed(1) + "px");
-    }
+    /* portrait badge easing */
     if(portrait && fine){
       badgeX += (badgeTX - badgeX) * 0.06; badgeY += (badgeTY - badgeY) * 0.06;
       portrait.style.setProperty("--px", badgeX.toFixed(2));
