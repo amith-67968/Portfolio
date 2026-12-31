@@ -1056,7 +1056,9 @@
   if(canvas && window.THREE){
     try{
       var renderer = new THREE.WebGLRenderer({canvas:canvas, alpha:true, antialias:true});
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+      var lowPowerDevice = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ||
+                           (navigator.deviceMemory && navigator.deviceMemory <= 4);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, lowPowerDevice ? 1.5 : 2));
       var scene = new THREE.Scene();
       var camera = new THREE.PerspectiveCamera(45, 1, .1, 100);
       camera.position.set(0, 0, 11);
@@ -1152,7 +1154,7 @@
       var heroVisible = false, frameId = 0;
       function frame(){
         frameId = 0;
-        if(!heroVisible) return;
+        if(!heroVisible || document.hidden) return;
         frameId = requestAnimationFrame(frame);
         var t = clock.getElapsedTime();
         mx += (tx-mx)*.045; my += (ty-my)*.045;
@@ -1186,9 +1188,13 @@
       }
       var heroObserver = new IntersectionObserver(function(entries){
         heroVisible = entries[0].isIntersecting;
-        if(heroVisible && !frameId) frameId = requestAnimationFrame(frame);
+        if(heroVisible && !document.hidden && !frameId) frameId = requestAnimationFrame(frame);
       }, {rootMargin:"240px 0px"});
       heroObserver.observe(canvas);
+      document.addEventListener("visibilitychange", function(){
+        if(document.hidden && frameId){ cancelAnimationFrame(frameId); frameId = 0; }
+        else if(heroVisible && !frameId) frameId = requestAnimationFrame(frame);
+      });
     }catch(err){ /* hero stays typographic if WebGL is unavailable */ }
   }
 })();
@@ -1510,62 +1516,64 @@
   var header = document.querySelector("header");
   var journey = document.querySelector(".journey");
   var cards = Array.prototype.slice.call(document.querySelectorAll(".card"));
-  var lastY = window.scrollY || 0, velocity = 0;
+  var lastY = window.scrollY || 0, velocity = 0, lastEffectsY = -1, loopId = 0;
   function clamp(v, a, b){ return Math.min(Math.max(v, a), b); }
   function loop(){
-    requestAnimationFrame(loop);
+    loopId = 0;
+    if(document.hidden) return;
+    loopId = requestAnimationFrame(loop);
     var y = window.scrollY || 0;
     var vh = window.innerHeight;
     velocity = velocity*0.88 + (y - lastY)*0.35;
     lastY = y;
 
-    root.style.setProperty("--progress", maxScroll() ? clamp(y/maxScroll(),0,1).toFixed(4) : 0);
+    var scrollRange = maxScroll();
+    root.style.setProperty("--progress", scrollRange ? clamp(y/scrollRange,0,1).toFixed(4) : 0);
     if(header) header.classList.toggle("scrolled", y > 40);
     if(reduced) return;
 
     /* marquees: base drift + scroll-velocity boost, direction flips on scroll up */
-    if(!document.hidden){
-      var boost = clamp(velocity, -26, 26);
-      tracks.forEach(function(t){
-        if(!t.active || !t.half) return;
-        t.x -= t.dir * (t.base + boost*0.55);
-        t.x = ((t.x % t.half) + t.half) % t.half - t.half;
-        t.el.style.transform = "translate3d(" + t.x.toFixed(1) + "px,0,0)";
+    var boost = clamp(velocity, -26, 26);
+    tracks.forEach(function(t){
+      if(!t.active || !t.half) return;
+      t.x -= t.dir * (t.base + boost*0.55);
+      t.x = ((t.x % t.half) + t.half) % t.half - t.half;
+      t.el.style.transform = "translate3d(" + t.x.toFixed(1) + "px,0,0)";
+    });
+
+    if(Math.abs(y-lastEffectsY) > .15 || Math.abs(velocity) > .25){
+      /* Update scroll-linked effects only while the page is moving. */
+      bgEls.forEach(function(b){
+        var r = b.sec.getBoundingClientRect();
+        if(r.bottom < -80 || r.top > vh + 80) return;
+        var p = clamp((vh - r.top)/(vh + r.height), 0, 1);
+        b.el.style.setProperty("--bgx", ((0.5 - p) * 240).toFixed(1) + "px");
       });
-    }
 
-    /* background words parallax at their own speed */
-    bgEls.forEach(function(b){
-      var r = b.sec.getBoundingClientRect();
-      if(r.bottom < -80 || r.top > vh + 80) return;
-      var p = clamp((vh - r.top)/(vh + r.height), 0, 1);
-      b.el.style.setProperty("--bgx", ((0.5 - p) * 240).toFixed(1) + "px");
-    });
-
-    /* journey line draws itself */
-    if(journey){
-      var jr = journey.getBoundingClientRect();
-      if(jr.bottom > 0 && jr.top < vh){
-        journey.style.setProperty("--journey",
-          clamp((vh*0.78 - jr.top)/Math.max(jr.height,1), 0, 1).toFixed(3));
+      if(journey){
+        var jr = journey.getBoundingClientRect();
+        if(jr.bottom > 0 && jr.top < vh){
+          journey.style.setProperty("--journey",
+            clamp((vh*0.78 - jr.top)/Math.max(jr.height,1), 0, 1).toFixed(3));
+        }
       }
-    }
 
-    /* stacking cards shrink as the next covers them; ghost numbers parallax */
-    var desktop = window.innerWidth > 880;
-    cards.forEach(function(card, i){
-      var r = card.getBoundingClientRect();
-      if(r.bottom < -60 || r.top > vh + 60) return;
-      var centre = (r.top + r.height/2 - vh/2) / vh;
-      card.style.setProperty("--par", clamp(centre * -44, -38, 38).toFixed(1) + "px");
-      if(desktop && i < cards.length - 1){
-        var nr = cards[i+1].getBoundingClientRect();
-        var covered = clamp((r.bottom - nr.top) / Math.max(r.height,1), 0, 1);
-        card.style.setProperty("--stack-scale", (1 - covered*0.07).toFixed(4));
-      } else {
-        card.style.setProperty("--stack-scale", "1");
-      }
-    });
+      var desktop = window.innerWidth > 880;
+      cards.forEach(function(card, i){
+        var r = card.getBoundingClientRect();
+        if(r.bottom < -60 || r.top > vh + 60) return;
+        var centre = (r.top + r.height/2 - vh/2) / vh;
+        card.style.setProperty("--par", clamp(centre * -44, -38, 38).toFixed(1) + "px");
+        if(desktop && i < cards.length - 1){
+          var nr = cards[i+1].getBoundingClientRect();
+          var covered = clamp((r.bottom - nr.top) / Math.max(r.height,1), 0, 1);
+          card.style.setProperty("--stack-scale", (1 - covered*0.07).toFixed(4));
+        } else {
+          card.style.setProperty("--stack-scale", "1");
+        }
+      });
+      lastEffectsY = y;
+    }
 
     /* portrait badge easing */
     if(portrait && fine){
@@ -1574,10 +1582,13 @@
       portrait.style.setProperty("--py", badgeY.toFixed(2));
     }
   }
-  requestAnimationFrame(loop);
+  function startLoop(){ if(!loopId && !document.hidden) loopId = requestAnimationFrame(loop); }
+  startLoop();
 
   document.addEventListener("visibilitychange", function(){
     document.body.classList.toggle("tab-hidden", document.hidden);
+    if(document.hidden && loopId){ cancelAnimationFrame(loopId); loopId = 0; }
+    else startLoop();
   });
 })();
 </script>
