@@ -1,12 +1,12 @@
 # Amith Bhat Portfolio
 
-Personal portfolio of **Amith Krishnamurthy Bhat**, Python Developer and AI & ML Enthusiast, and Information Science & Engineering student at AMC Engineering College, Bengaluru.
+Personal portfolio of **Amith Krishnamurthy Bhat**, a Python backend developer studying Information Science and Engineering at AMC Engineering College in Bengaluru. Expected graduation in 2028.
 
 Dark, bold-red, 3D interactive single-page portfolio featuring:
 
 - JusticeAI, Utsav-Darshan, LeaveFlow, CareSlot and more projects
 - 4 internships: Unified Mentor, SkillFied Mentor, CodSoft, CodeAlpha
-- Toolkit, journey timeline and downloadable resume
+- Skills, journey timeline and downloadable resume
 
 ## Run locally
 
